@@ -117,11 +117,11 @@ internal class AnimatedAvifDrawable(
 
     override fun isRunning(): Boolean = running
 
-    override fun setVisible(visible: Boolean, restart: Boolean, start: Boolean): Boolean {
-        val changed = super.setVisible(visible, restart, start)
+    override fun setVisible(visible: Boolean, restart: Boolean): Boolean {
+        val changed = super.setVisible(visible, restart)
         if (!visible) {
             pause()
-        } else if (start && !running) {
+        } else if (restart && !running) {
             start()
         }
         return changed
