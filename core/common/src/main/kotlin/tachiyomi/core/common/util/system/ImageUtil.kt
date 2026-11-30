@@ -72,8 +72,10 @@ object ImageUtil {
 
     /** Cheap header check; the native format probe would read the whole file. */
     fun isAvif(source: BufferedSource): Boolean {
-        val header = source.peek().readByteArray(64).toString(Charsets.US_ASCII)
-        return "ftyp" in header && ("avif" in header || "avis" in header)
+        val header = ByteArray(64)
+        val read = source.peek().read(header, 0, header.size)
+        val text = if (read < 0) "" else header.toString(Charsets.US_ASCII, 0, read)
+        return "ftyp" in text && ("avif" in text || "avis" in text)
     }
 
     fun isAnimatedAndSupported(source: BufferedSource): Boolean {
