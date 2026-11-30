@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.pager.SimplePagedSettings
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuLongStripSettings
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuPagedSettings
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuSettings
+import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.isWebGpuRendererAvailable
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.SimpleLongStripSettings
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -64,7 +65,14 @@ class ReaderSettingsViewModel(
     /**
      * Whether the viewers are the WebGPU ones.
      */
-    val isWebGpu = basePreferences.highQualityRenderer
+    val isWebGpu: StateFlow<Boolean> =
+        basePreferences.highQualityRenderer.changes()
+            .map { it && isWebGpuRendererAvailable() }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                basePreferences.highQualityRenderer.get() && isWebGpuRendererAvailable(),
+            )
 
     val general = settings(
         preferences.readerTheme,
@@ -300,7 +308,7 @@ class ReaderSettingsViewModel(
      * Called when a viewer is made for [readingMode].
      */
     fun setViewerReadingMode(readingMode: ReadingMode) {
-        viewerMode.value = ViewerMode(readingMode, isWebGpu.get())
+        viewerMode.value = ViewerMode(readingMode, isWebGpu.value)
     }
 
     fun setReadingMode(readingMode: ReadingMode) = readerViewModel.setMangaReadingMode(readingMode)
