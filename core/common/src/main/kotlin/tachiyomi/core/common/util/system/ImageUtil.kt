@@ -70,11 +70,18 @@ object ImageUtil {
         return type?.extension ?: "jpg"
     }
 
+    /** Cheap header check; the native format probe would read the whole file. */
+    fun isAvif(source: BufferedSource): Boolean {
+        val header = source.peek().readByteArray(64).toString(Charsets.US_ASCII)
+        return "ftyp" in header && ("avif" in header || "avis" in header)
+    }
+
     fun isAnimatedAndSupported(source: BufferedSource): Boolean {
         return try {
             val type = findImageType(source.peek().inputStream()) ?: return false
             when (type) {
                 ImageType.GIF -> true
+                ImageType.AVIF -> ImageDecoder.open(source.peek().inputStream()).use { dec -> dec.pages > 1 }
                 ImageType.WEBP, ImageType.HEIF -> {
                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
                     ImageDecoder.open(source.peek().inputStream()).use { dec -> dec.pages > 1 }
